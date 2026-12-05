@@ -552,9 +552,10 @@ Finally you can ask for a TGT.
 ```powershell
 .\Rubeus.exe asktgt /user:FakeComputer$ /aes256:7A79DCC14E6508DA9536CD949D857B54AE4E119162A865C40B3FFD46059F7044 /nowrap
 ```
+
 ## Linux Credential Cache
 
-**Kerberos Credential Cache (ccache)** ffiles contains the kerberos credentials for a user authenticated to a domain-joined Linux machine, often a cached TGT. If we can compromise a machine, we can extract the ccache of any authenticated user and use it to request a TGS for any other service in the domain.
+**Kerberos Credential Cache (ccache)** files contains the kerberos credentials for a user authenticated to a domain-joined Linux machine, often a cached TGT. If we can compromise a machine, we can extract the ccache of any authenticated user and use it to request a TGS for any other service in the domain.
 
 The `ccache` files are stored in `/tmp` and are prefixed with `krb5cc`
 
@@ -566,12 +567,50 @@ total 20
 ``` 
 Only a the user and root can read the ccache file, so we will need full access to the system.
 
+With `kinit` we can acquire a new TGT for the current user while `kinit -R` if it's within the renewal timefram we can renew it without entering the password, with `klist` we can see current tickets and with `kdestroy` we can clean all the tickets of the current session.
+
 With `impacket-ticketConverter` we can convert the ticket from `ccache` to `kirbi` format.
 
 ```
 impacket-ticketConverter krb5cc_1234201102_MefMnG user.kirbi
 ```
 Finally we just need to inject it into memory.
+
+We can also use ccache in memory from linux to search in ldap.
+
+```
+ldapsearch -Y GSSAPI -H ldap://dc01.corp1.com -D "user@CORP.COM" -W -b "dc=corp,dc=com" "servicePrincipalName=*" servicePrincipalName
+```
+
+> **Note**: This will request a password, but if we just enter will use kerberos authentication.
+
+After that we can ask for a TGS.
+
+```
+kvno MSSQLSvc/DC01.corp.com:1433
+```
+
+### Keytabs
+
+Keytab files contain a Kerberos principal name and encrypted keys. These allow a user or script to authenticate to Kerberos resources elsewhere on the network on the principal's behalf without entering a password.
+
+They are commonly used in `cron`, so check `/etc/crontab`.
+
+If a `.keytab` file is found we can use it to obtain a TGT. This will create a krb5cc file in temp.
+
+```
+kinit benjugat@CORP.COM -k -t /tmp/found.keytab
+```
+
+### Import a credendial cache file
+
+we can use the `KRB5CCNAME` environment variable to import a cache file.
+
+```
+export KRB5CCNAME=/tmp/krb5cc_minenow
+```
+
+And we can use different tools such as impacket using the `-k -no-pass` parameters.
 
 ## DNSAdmins
 

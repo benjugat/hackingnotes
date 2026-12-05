@@ -201,7 +201,7 @@ nav:
       - active-directory/index.md
       - active-directory/introduction.md
       - active-directory/domain-enumeration.md
-      - active-directory/lateral-movement.md
+      - active-directory/windows-lateral-movement.md
       - active-directory/domain-persistence.md
       - active-directory/domain-privesc.md
       - active-directory/cross-forest-attacks.md
