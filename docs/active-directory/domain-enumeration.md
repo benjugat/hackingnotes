@@ -164,6 +164,11 @@ Get-ADDomainController
 Get-ADDomainController -DomainName corp.local
 ```
 
+* nltest:
+```
+nltest /dsgetdc:corp1.com
+```
+
 ## Users & their Properties / Attributes
 
 *  PowerView:
@@ -182,6 +187,8 @@ Get-DomainUser
 Get-DomainUser -Identity <user>
 Get-DomainUser -Properties pwdlastset
 ```
+> **Note**: If `-Domain` throws an error try to explicit the credentials:
+>`$cred = Get-Credential; Get-DomainUser -Domain corp1.com -DomainController rdc01.corp1.com -Credential $cred`
 
 * ADModule:
 ```powershell
@@ -506,6 +513,7 @@ Get-NetDomainTrust -Domain es.lab.corp.local
 * PowerView (dev):
 ```powershell
 Get-DomainTrust
+Get-DomainTrust -API
 ```
 
 * ADModule:
@@ -513,9 +521,15 @@ Get-DomainTrust
 Get-ADTrust
 Get-ADTrust -Identity es.lab.corp.local
 ```
-* Other:
+
+* Nltest:
 ```
 nltest /domain_trusts
+```
+
+* .NET
+```
+([System.DirectoryServices.ActiveDirectory.Domain]::GetCurrentDomain()).GetAllTrustRelationships()
 ```
 
 ## Forest Mapping

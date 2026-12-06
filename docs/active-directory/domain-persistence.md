@@ -170,7 +170,7 @@ This table shows the available services:
 |                    WinRM                   |    HOST HTTP  And Maybe: WINRM    |
 |               Scheduled Tasks              |                HOST               |
 |        Windows File Sharing                |                CIFS               |
-|                PsExec                      |                CIFS               |
+|                PsExec                      |                CIFS HOST              |
 | LDAP operations, DCSync                    | LDAP                              |
 | Windows Remote Server Administration Tools | RPCSS LDAP CIFS                   |
 | Golden Tickets                             | krbtgt                            |
