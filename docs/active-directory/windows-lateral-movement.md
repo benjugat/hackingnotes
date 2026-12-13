@@ -58,9 +58,7 @@ C:\> SharpRDP.exe computername=server01 command="powershell whoami" username=cor
 [+] Executing notepad
 [+] Disconnecting from    :  server01
 [+] Connection closed     :  server01
-
 ```
-
 
 ## PowerShell Remoting
 
@@ -69,6 +67,13 @@ Once a machine is compromised, we need to jump to others in order to find more v
 > **Note**: Maybe you need to enable remoting `Enable-PSRemoting` on a Desktop windows machine and Admin privs are required.
 
 You can get a elevated shell (`NT AUTHORITY\SYSTEM`) on the remote server if the credentials of the user administrator are used to authenticate (default setting).
+
+Powershell stores the historial in:
+
+```powershell
+PS C:\> (Get-PSReadlineOption).HistorySavePath
+C:\Users\benjugat\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt
+```
 
 ### Using Credentials
 
@@ -149,6 +154,85 @@ $sess = New-PSSession -ComputerName server1
 Copy-Item C:\Windows\remote_file.txt C:\Windows\local_file.txt -FromSession $sess
 Copy-Item C:\Windows\local_file.txt C:\Windows\remote_file.txt -ToSession $sess
 ```
+
+### JEA - Just Enough Administration
+
+Just Enough Administration (JEA) is a PowerShell security feature designed to enforce the principle of least privilege by allowing users to perform specific administrative tasks without granting them full administrative privileges. JEA uses restricted PowerShell sessions, role-based access control (RBAC), and predefined role capabilities to limit the commands, parameters, and resources available to users. It helps reduce the attack surface, mitigate privilege escalation risks, and improve accountability through logging and auditing of administrative activities.
+
+Since JEA is enforced by PowerShell and not Active Directory, it can be very tricky to enumerate as no attributes are required in Active Directory for JEA to work.
+
+JEA is dependent on PS-Remoting, so we could run scans in the network to check which machines have the required ports open.
+
+> **Note**: If `SessionType` in JEA is set to `Default`, we would operate with `FullLanguage`. `RestrictedRemoteServer` is the strictest `SessionType`.
+
+Maybe we have access to the computer but we need to use the properly configuration file.
+
+```
+PS C:\> Enter-PSSession -ComputerName files02
+Enter-PSSession : Connecting to remote server files02 failed with the following error message : Access is denied. For
+more information, see the about_Remote_Troubleshooting Help topic.
+At line:1 char:1
++ Enter-PSSession -ComputerName files02
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidArgument: (files02:String) [Enter-PSSession], PSRemotingTransportException
+    + FullyQualifiedErrorId : CreateRemoteRunspaceFailed
+
+PS C:\> Enter-PSSession -ComputerName files02 -ConfigurationName j_fs02
+[files02]: PS>
+```
+
+We can use `Get-Command` to check which cmdlets we have available.
+
+```
+[files02]: PS>Get-Command
+CommandType     Name    
+Function        Clear-Host
+Function        Exit-PSSession
+Function        Get-Command
+Function        Get-FormatData
+Function        Get-Help
+Function        Measure-Object
+Function        Out-Default
+Function        Select-Object
+Cmdlet          Copy-Item   
+```
+
+#### Copy-Item
+
+If we have `Copy-Item` cmdlet we can make several things since we are sysadmins.
+
+* **DLL Hijacking / DLL Sideloading**
+
+### JIT - Just-In-Time
+
+Just-In-Time (JIT) administration is a security approach designed to minimize the risks associated with permanent administrative privileges by granting elevated access only when needed and for a limited period of time. JIT typically involves temporary role assignments, approval workflows, and automatic privilege revocation once the predefined time expires. This approach helps reduce the attack surface, limit the exposure of privileged accounts, mitigate privilege escalation and lateral movement risks, and enforce the principle of least privilege.
+
+When JIT is used in combination with Active Directory, however, the **Privileged Access Management Feature (PAM)** must be enabled.
+
+* ADModule:
+```
+PS C:\Tools> Get-ADOptionalFeature -Filter *
+...
+
+FeatureGUID        : ec43e873-cce8-4640-b4ab-07ffe4ab5bcd
+RequiredDomainMode :
+RequiredForestMode : Windows2016Forest
+IsDisableable      : False
+FeatureScope       : {ForestOrConfigurationSet}
+DistinguishedName  : CN=Privileged Access Management Feature,CN=Optional Features,CN=Directory Service,CN=Windows NT,CN=Services,CN=Configuration,DC=corp,DC=com
+Name               : Privileged Access Management Feature
+ObjectClass        : msDS-OptionalFeature
+ObjectGuid         : 1ceabe8d-4564-4e67-9322-c9a7716d16e8
+PropertyNames      : {DistinguishedName, EnabledScopes, FeatureGUID, FeatureScope...}
+AddedProperties    : {}
+RemovedProperties  : {}
+ModifiedProperties : {}
+PropertyCount      : 10
+```
+
+Its also posible to find a JIT manager web application on the management server.
+
+
 
 ## Dump credentials
 

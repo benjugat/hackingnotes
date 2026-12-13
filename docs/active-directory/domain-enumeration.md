@@ -588,6 +588,22 @@ Get-NetForestTrust -Forest extcorp.local
 Get-ADTrust -Filter 'msDS-TrustForestTrustInfo -ne "$null"'
 ```
 
+We can get all the trust relationships with:
+
+* Powerview:
+```powershell
+Get-DomainTrustMapping
+```
+
+### Foreign User Accounts
+
+We could also attack foreign user accounts. For example a user in a.corp.local may be a member of a group in corp2.com. This type of group membership is common as it is a simple way to grant access to resources.
+
+* Powerview:
+```powershell
+Get-DomainForeignGroupMember -Domain corp.com
+```
+
 ## User Hunting 
 
 ### Local Admin Check
